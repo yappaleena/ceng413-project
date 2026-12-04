@@ -8,6 +8,7 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 
 COPY requirements.txt .
+RUN python -m pip install --no-cache-dir --upgrade "setuptools>=83.0.0"
 RUN apk add --no-cache --upgrade apk-tools \
     && apk upgrade --no-cache \
     && apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev postgresql-dev \

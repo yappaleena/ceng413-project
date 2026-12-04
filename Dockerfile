@@ -8,10 +8,13 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 
 COPY requirements.txt .
-RUN apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev postgresql-dev \
+RUN apk add --no-cache --upgrade apk-tools \
+    && apk upgrade --no-cache \
+    && apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev postgresql-dev \
     && apk add --no-cache libpq \
-    && pip install --no-cache-dir --upgrade pip==26.2 \
+    && pip install --no-cache-dir --upgrade "pip>=26.2" "setuptools>=78.1.1" \
     && pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir --upgrade "certifi>=2026.10.18" "urllib3>=2.8.0" "msgpack>=1.2.3" \
     && apk del .build-deps
 
 COPY --chown=appuser:appgroup . .

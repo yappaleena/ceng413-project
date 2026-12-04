@@ -1,22 +1,24 @@
 
-FROM python:3.12-alpine
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-RUN apk add --no-cache \
-    postgresql-dev \
-    gcc \
-    musl-dev \
-    python3-dev
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 
-RUN python -m pip install --no-cache-dir --upgrade pip \
+RUN python -m pip install --no-cache-dir --upgrade pip setuptools \
     && python -m pip install --no-cache-dir -r requirements.txt \
     && python -m pip install --no-cache-dir --upgrade "setuptools>=83.0.0" \
-    && python -c "import setuptools; print('Installed setuptools:', setuptools.__version__); assert tuple(map(int, setuptools.__version__.split('.')[:2])) >= (83, 0)"
+    && python -c "import setuptools; print(setuptools.__version__); assert setuptools.__version__ >= '83.0.0'"
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN groupadd --system appgroup \
+    && useradd --system --gid appgroup appuser
 
 COPY --chown=appuser:appgroup . .
 

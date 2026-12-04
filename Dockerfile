@@ -1,27 +1,22 @@
+FROM python:3.12.12-slim
 
-FROM python:3.12-slim-bookworm
-
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+# Install available operating-system security updates
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
 
-RUN python -m pip install --no-cache-dir --upgrade pip setuptools \
-    && python -m pip install --no-cache-dir -r requirements.txt \
-    && python -m pip install --no-cache-dir --upgrade "setuptools>=83.0.0" \
-    && python -c "import setuptools; print(setuptools.__version__); assert setuptools.__version__ >= '83.0.0'"
+# Upgrade pip before installing Python dependencies
+RUN python -m pip install --no-cache-dir --upgrade pip && \
+    python -m pip install --no-cache-dir -r requirements.txt
 
-RUN groupadd --system appgroup \
-    && useradd --system --gid appgroup appuser
+COPY . .
 
-COPY --chown=appuser:appgroup . .
-
+RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 8080

@@ -1,24 +1,35 @@
-import os
 from flask import Flask, jsonify
 
-app = Flask(__name__)
-
-APP_ENV = os.getenv("APP_ENV", "development")
+app = Flask(name)
 
 
-@app.get("/health")
-def health():
-    return jsonify({"status": "ok", "env": APP_ENV}), 200
-
-
-@app.get("/")
-def index():
+@app.route("/")
+def home():
     return jsonify({
-        "app": "CENG413 Requirements, Sprints & Test Tracker",
-        "status": "running"
+        "message": "DevTrack application is running!"
+    })
+
+
+@app.route("/healthz")
+def health():
+    return jsonify({
+        "status": "healthy"
     }), 200
 
 
-if __name__ == "__main__":
-    port = int(os.getenv("PORT", "8080"))
-    app.run(host="0.0.0.0", port=port)
+@app.route("/readyz")
+def ready():
+    return jsonify({
+        "status": "ready"
+    }), 200
+
+
+@app.route("/health")
+def health_check():
+    return jsonify({
+        "status": "healthy"
+    }), 200
+
+
+if name == "main":
+    app.run(host="0.0.0.0", port=8080)

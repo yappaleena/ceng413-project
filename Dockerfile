@@ -1,4 +1,4 @@
-FROM python:3.12.8-alpine3.21
+FROM python:3.12.11-alpine3.22
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -10,6 +10,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev postgresql-dev \
     && apk add --no-cache libpq \
+    && pip install --no-cache-dir --upgrade pip==26.2 \
     && pip install --no-cache-dir -r requirements.txt \
     && apk del .build-deps
 

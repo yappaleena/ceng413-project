@@ -1,5 +1,10 @@
 FROM python:3.12-slim-trixie
 
+# Patch OS packages (fixes openssl, libssl3t64, libzstd1) while still root
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1

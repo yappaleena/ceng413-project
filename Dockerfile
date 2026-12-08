@@ -13,13 +13,12 @@ ENV PIP_NO_CACHE_DIR=1
 
 COPY requirements.txt .
 
-# Install dependencies, then remove setuptools/wheel (not needed at runtime)
+# Install dependencies, then remove the old setuptools/wheel that ship with the base image
 RUN python -m pip install --upgrade pip \
     && python -m pip install -r requirements.txt \
-    && python -m pip uninstall -y setuptools wheel
-
-# Delete any leftover copy of the old vulnerable setuptools
-RUN find /usr/local/lib -name "setuptools-70.3.0*" -exec rm -rf {} + 2>/dev/null || true
+    && python -m pip uninstall -y setuptools wheel \
+    && find / \( -name "setuptools-*" -o -name "setuptools" -o -name "pkg_resources" -o -name "wheel-*" \) \
+       -path "*/python3*/*" -prune -exec rm -rf {} + 2>/dev/null || true
 
 COPY . .
 

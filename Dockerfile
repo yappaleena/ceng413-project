@@ -1,6 +1,6 @@
 FROM python:3.12-slim-trixie
 
-# Patch OS packages (fixes openssl, libssl3t64, libzstd1) while still root
+# Patch OS packages (openssl, libssl3t64, libzstd1) while still root
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
@@ -11,19 +11,18 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PIP_NO_CACHE_DIR=1
 
-# Install Python dependencies and force setuptools to a secure version
 COPY requirements.txt .
 
+# Install dependencies, then remove setuptools/wheel (not needed at runtime)
 RUN python -m pip install --upgrade pip \
     && python -m pip install -r requirements.txt \
-    && python -m pip install --no-cache-dir --upgrade "setuptools>=83.0.0" \
-    && python -c "import setuptools; print('setuptools version:', setuptools.__version__)" \
-    && python -m pip show setuptools
+    && python -m pip uninstall -y setuptools wheel
 
-# Copy application files
+# Delete any leftover copy of the old vulnerable setuptools
+RUN find /usr/local/lib -name "setuptools-70.3.0*" -exec rm -rf {} + 2>/dev/null || true
+
 COPY . .
 
-# Create and use a non-root user
 RUN useradd --create-home appuser \
     && chown -R appuser:appuser /app
 

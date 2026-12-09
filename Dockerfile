@@ -18,9 +18,12 @@ RUN echo "pip install 2026-12-09-b" \
     && python -m pip install --upgrade pip \
     && python -m pip install -r requirements.txt
 
-# Remove every copy of setuptools/pkg_resources/wheel and print what was removed
-RUN echo "cleanup 2026-12-09-b"; \
-    python -m pip uninstall -y setuptools wheel || true; \
+# Find and remove every setuptools/wheel copy by metadata content, and print what is found
+RUN echo "cleanup 2026-12-09-c"; \
+    python -m pip list; \
+    grep -rl --include=METADATA --include=PKG-INFO -E "^Name: (setuptools|wheel)$" /usr /opt /root /home 2>/dev/null | tee /tmp/found.txt || true; \
+    xargs -r -n1 dirname < /tmp/found.txt | xargs -r rm -rf; \
+    rm -f /tmp/found.txt; \
     find / -xdev \( -name "setuptools*" -o -name "pkg_resources" -o -name "_distutils_hack" -o -name "wheel-*" \) \
         -not -path "/proc/*" -print -exec rm -rf {} + 2>/dev/null || true
 

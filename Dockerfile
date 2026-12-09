@@ -19,10 +19,13 @@ RUN python -m pip install --upgrade pip \
 
 COPY . .
 
-# Upgrade setuptools to a fixed version and print every copy left in the image
 RUN python -m pip install --upgrade "setuptools>=83.0.0" \
-    && python -m pip list | grep -i setuptools \
-    && find / -xdev -name "setuptools*" -not -path "/proc/*" 2>/dev/null
+    && python -m pip list | grep -i setuptools
+
+# Diagnostic: find anything that reports version 70.3.0, whatever its name
+RUN echo "DIAG dist-info names:"; find / -xdev -name "*70.3.0*" -not -path "/proc/*" 2>/dev/null; \
+    echo "DIAG metadata files:"; grep -rIl --include=METADATA --include=PKG-INFO -E "^Version: 70\.3\.0" /usr /opt /app /home /root 2>/dev/null | head -20; \
+    echo "DIAG end"; true
 
 RUN useradd --create-home appuser \
     && chown -R appuser:appuser /app

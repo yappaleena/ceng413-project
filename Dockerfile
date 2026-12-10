@@ -27,6 +27,11 @@ RUN echo "cleanup 2026-12-09-c"; \
     find / -xdev \( -name "setuptools*" -o -name "pkg_resources" -o -name "_distutils_hack" -o -name "wheel-*" \) \
         -not -path "/proc/*" -print -exec rm -rf {} + 2>/dev/null || true
 
+# pip is not needed at runtime; its vendored SBOM (bom.cdx.json) lists setuptools 70.3.0
+# and fails the image scan. Remove pip and the bundled ensurepip wheels.
+RUN python -m pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip /usr/local/bin/pip*
+
 COPY . .
 
 RUN useradd --create-home appuser \

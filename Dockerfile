@@ -4,6 +4,7 @@ FROM python:3.12-slim-trixie
 RUN echo "apt refresh 2026-12-09-b" \
     && apt-get update \
     && apt-get dist-upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
